@@ -1,7 +1,10 @@
 const express = require('express');
 const path =require("path");
-const staticRoute=require('./routes/staticRouter')
-const urlRoute = require('./routes/url')
+const {restrictToLoggedInUserOnly,checkAuth} = require('./middlewares/auth');
+const cookieParser = require("cookie-parser");
+const staticRoute=require('./routes/staticRouter');
+const urlRoute = require('./routes/url');
+const userRoute = require("./routes/user");
 const {connectToMongoDb} = require('./connect');
 const URL=require('./models/url');
 const app =express();
@@ -17,10 +20,12 @@ return res.render('home',{
 })
 
 connectToMongoDb('mongodb://localhost:27017/short-url').then(()=>console.log("Mongodb connected"));
-app.use('/',staticRoute);
+app.use('/',checkAuth,staticRoute);
 app.use(express.json());
 app.use(express.urlencoded({extended:false}));
-app.use("/url",urlRoute);
+app.use(cookieParser());
+app.use("/url",restrictToLoggedInUserOnly,urlRoute);
+app.use("/user",userRoute);
 app.get("/:shortId", async (req, res) => {
   const shortId = req.params.shortId;
 

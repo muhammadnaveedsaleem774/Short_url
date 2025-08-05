@@ -4,12 +4,20 @@ var express = require('express');
 
 var path = require("path");
 
+var _require = require('./middlewares/auth'),
+    restrictToLoggedInUserOnly = _require.restrictToLoggedInUserOnly,
+    checkAuth = _require.checkAuth;
+
+var cookieParser = require("cookie-parser");
+
 var staticRoute = require('./routes/staticRouter');
 
 var urlRoute = require('./routes/url');
 
-var _require = require('./connect'),
-    connectToMongoDb = _require.connectToMongoDb;
+var userRoute = require("./routes/user");
+
+var _require2 = require('./connect'),
+    connectToMongoDb = _require2.connectToMongoDb;
 
 var URL = require('./models/url');
 
@@ -42,12 +50,14 @@ app.get('/test', function _callee(req, res) {
 connectToMongoDb('mongodb://localhost:27017/short-url').then(function () {
   return console.log("Mongodb connected");
 });
-app.use('/', staticRoute);
+app.use('/', checkAuth, staticRoute);
 app.use(express.json());
 app.use(express.urlencoded({
   extended: false
 }));
-app.use("/url", urlRoute);
+app.use(cookieParser());
+app.use("/url", restrictToLoggedInUserOnly, urlRoute);
+app.use("/user", userRoute);
 app.get("/:shortId", function _callee2(req, res) {
   var shortId, enrtry;
   return regeneratorRuntime.async(function _callee2$(_context2) {

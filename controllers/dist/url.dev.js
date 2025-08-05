@@ -28,7 +28,8 @@ function handleGenerateShortUrl(req, res) {
           return regeneratorRuntime.awrap(URL.create({
             shortId: shortID,
             redirectId: body.url,
-            visitHistory: []
+            visitHistory: [],
+            createdBy: req.user._id
           }));
 
         case 6:
