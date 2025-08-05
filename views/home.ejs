@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Shortener</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-light: #e0e7ff;
+      --dark: #1e293b;
+      --light: #f8fafc;
+      --gray: #94a3b8;
+      --success: #10b981;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: var(--dark);
+      line-height: 1.6;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--dark);
+    }
+    
+    input[type="text"] {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--gray);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    button:hover {
+      background-color: #3a56d4;
+      transform: translateY(-1px);
+    }
+    
+    .result {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background-color: var(--primary-light);
+      border-radius: 8px;
+      color: var(--primary);
+      font-weight: 500;
+      display: none;
+    }
+    
+    .result.show {
+      display: block;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.5rem;
+    }
+    
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    th {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    
+    tr:hover {
+      background-color: #f8fafc;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .badge-primary {
+      background-color: var(--primary-light);
+      color: var(--primary);
+    }
+    
+    .badge-success {
+      background-color: #d1fae5;
+      color: var(--success);
+    }
+    
+    .copy-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      cursor: pointer;
+      margin-left: 0.5rem;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .card {
+        padding: 1.5rem;
+      }
+      
+      th, td {
+        padding: 0.75rem;
+      }
+      
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>URL Shortener</h1>
+      <p>Shorten your long URLs quickly and easily</p>
+    </header>
+    
+    <div class="card">
+      <% if(locals.id) { %>
+        <div class="result show">
+          <p>Generated URL: <span id="short-url">http://localhost:8001/<%=id %></span>
+            <button class="copy-btn" onclick="copyToClipboard()">Copy</button>
+          </p>
+        </div>
+      <% } %>
+      
+      <form method="post" action="/url">
+        <div class="form-group">
+          <label for="url">Enter Your Original URL</label>
+          <input type="text" 
+                 id="url" 
+                 name="url" 
+                 placeholder="https://example.com/very/long/url"
+                 required>
+        </div>
+        <button type="submit">Generate Short URL</button>
+      </form>
+    </div>
+    
+    <% if (locals.urls) { %>
+      <div class="card">
+        <h2>Your Shortened URLs</h2>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>Short ID</th>
+                <th>Original URL</th>
+                <th>Clicks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% urls.forEach((url,index) => { %>
+                <tr>
+                  <td><%= index + 1 %></td>
+                  <td>
+                    <span class="badge badge-primary">http://localhost:8001/<%= url.shortId %></span>
+                  </td>
+                  <td class="truncate"><%= url.redirectId %></td>
+                  <td>
+                    <span class="badge badge-success"><%= url.visitHistory.length %></span>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </div>
+  
+  <script>
+    function copyToClipboard() {
+      const shortUrl = document.getElementById('short-url');
+      const range = document.createRange();
+      range.selectNode(shortUrl);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      document.execCommand('copy');
+      window.getSelection().removeAllRanges();
+      
+      const copyBtn = document.querySelector('.copy-btn');
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy';
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
